@@ -134,6 +134,24 @@ class RegattaStore:
                 )
                 """
             )
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS wind_calibration_decisions (
+                    decision_id TEXT PRIMARY KEY,
+                    sensor_id TEXT NOT NULL,
+                    sailor_id TEXT NOT NULL,
+                    hull_class TEXT NOT NULL,
+                    action TEXT NOT NULL,
+                    decision_code TEXT NOT NULL,
+                    calibration_source TEXT NOT NULL,
+                    bias_kt REAL NOT NULL,
+                    gain REAL NOT NULL,
+                    sample_count INTEGER NOT NULL,
+                    evidence_json TEXT NOT NULL,
+                    created_at INTEGER NOT NULL
+                )
+                """
+            )
 
     def seed_policy_if_empty(self, payload: dict[str, Any], updated_at: int, reason: str = "INITIAL_SEED") -> StoredPolicyRecord:
         conn, should_close = self._connect()
@@ -309,6 +327,79 @@ class RegattaStore:
                     }
                 )
             return results
+        finally:
+            if should_close:
+                conn.close()
+
+    def append_wind_calibration_decision(
+        self,
+        decision_id: str,
+        sensor_id: str,
+        sailor_id: str,
+        hull_class: str,
+        action: str,
+        decision_code: str,
+        calibration_source: str,
+        bias_kt: float,
+        gain: float,
+        sample_count: int,
+        payload: dict[str, Any],
+        created_at: int,
+    ) -> None:
+        """Persist a wind calibration/gust adjudication with full evidence JSON."""
+        conn, should_close = self._connect()
+        try:
+            with conn:
+                conn.execute(
+                    """
+                    INSERT OR REPLACE INTO wind_calibration_decisions
+                    (decision_id, sensor_id, sailor_id, hull_class, action, decision_code,
+                     calibration_source, bias_kt, gain, sample_count, evidence_json, created_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        decision_id,
+                        sensor_id,
+                        sailor_id,
+                        hull_class,
+                        action,
+                        decision_code,
+                        calibration_source,
+                        float(bias_kt),
+                        float(gain),
+                        int(sample_count),
+                        json.dumps(payload, ensure_ascii=False),
+                        int(created_at),
+                    ),
+                )
+        finally:
+            if should_close:
+                conn.close()
+
+    def list_wind_calibration_decisions(self, limit: int = 50) -> list[dict[str, Any]]:
+        conn, should_close = self._connect()
+        try:
+            rows = conn.execute(
+                "SELECT * FROM wind_calibration_decisions ORDER BY created_at DESC, decision_id DESC LIMIT ?",
+                (limit,),
+            ).fetchall()
+            return [
+                {
+                    "decision_id": r["decision_id"],
+                    "sensor_id": r["sensor_id"],
+                    "sailor_id": r["sailor_id"],
+                    "hull_class": r["hull_class"],
+                    "action": r["action"],
+                    "decision_code": r["decision_code"],
+                    "calibration_source": r["calibration_source"],
+                    "bias_kt": float(r["bias_kt"]),
+                    "gain": float(r["gain"]),
+                    "sample_count": int(r["sample_count"]),
+                    "evidence": json.loads(r["evidence_json"]),
+                    "created_at": int(r["created_at"]),
+                }
+                for r in rows
+            ]
         finally:
             if should_close:
                 conn.close()

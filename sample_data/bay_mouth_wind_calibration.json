@@ -1,0 +1,527 @@
+{
+  "scenario": "bay_mouth_wind_calibration",
+  "seed": 7713,
+  "description": "湾口风标混用节/米每秒、带安装偏置的在线校准、分块乱序不变性与青少年艇阵风裁决样例",
+  "cases": [
+    {
+      "case_id": "CASE-YOUTH-OPT-SPIKE-RELEASE",
+      "description": "青少年Optimist小样本艇队，混合节/米每秒，安装偏置+1.1kt，单帧孤立尖峰不得误拒",
+      "sensor_id": "BAY-MOUTH-01",
+      "sailor_id": "YTH-OPT-01",
+      "hull_class": "Optimist",
+      "max_wind_kt": 15.0,
+      "request_ts": 1700003600,
+      "seed": 7713,
+      "installation_bias_kt": 1.1,
+      "check_invariance": true,
+      "readings": [
+        {
+          "value": 8.5,
+          "unit": "kt",
+          "ts": 1700003600,
+          "frame_id": "y0-k"
+        },
+        {
+          "value": 9.0,
+          "unit": "kt",
+          "ts": 1700003660,
+          "frame_id": "y1-k"
+        },
+        {
+          "value": 4.7843,
+          "unit": "m/s",
+          "ts": 1700003720,
+          "frame_id": "y2-ms"
+        },
+        {
+          "value": 4.6814,
+          "unit": "m/s",
+          "ts": 1700003780,
+          "frame_id": "y3-ms"
+        },
+        {
+          "value": 9.7,
+          "unit": "kt",
+          "ts": 1700003840,
+          "frame_id": "y4-k"
+        },
+        {
+          "value": 26.8,
+          "unit": "kt",
+          "ts": 1700003900,
+          "frame_id": "y5-spike"
+        }
+      ],
+      "chunks": [
+        [
+          {
+            "value": 8.5,
+            "unit": "kt",
+            "ts": 1700003600,
+            "frame_id": "y0-k"
+          },
+          {
+            "value": 9.0,
+            "unit": "kt",
+            "ts": 1700003660,
+            "frame_id": "y1-k"
+          }
+        ],
+        [
+          {
+            "value": 4.7843,
+            "unit": "m/s",
+            "ts": 1700003720,
+            "frame_id": "y2-ms"
+          },
+          {
+            "value": 4.6814,
+            "unit": "m/s",
+            "ts": 1700003780,
+            "frame_id": "y3-ms"
+          },
+          {
+            "value": 9.7,
+            "unit": "kt",
+            "ts": 1700003840,
+            "frame_id": "y4-k"
+          }
+        ],
+        [
+          {
+            "value": 26.8,
+            "unit": "kt",
+            "ts": 1700003900,
+            "frame_id": "y5-spike"
+          }
+        ]
+      ],
+      "expected": {
+        "action": "RELEASE_CLEAR",
+        "decision_code": "RELEASE_SPARSE_YOUTH_UNBIASED_GUARD",
+        "spike_arrival_indexes": [
+          5
+        ]
+      }
+    },
+    {
+      "case_id": "CASE-YOUTH-OPT-GUST-CONFIRMED-WARN",
+      "description": "青少年Optimist遭遇持续阵风簇，多帧越过预警线，系统及时保预警",
+      "sensor_id": "BAY-MOUTH-01",
+      "sailor_id": "YTH-OPT-02",
+      "hull_class": "Optimist",
+      "max_wind_kt": 16.0,
+      "request_ts": 1700004200,
+      "seed": 7713,
+      "installation_bias_kt": 0.7,
+      "check_invariance": true,
+      "readings": [
+        {
+          "value": 11.7,
+          "unit": "kt",
+          "ts": 1700003600,
+          "frame_id": "g0-k"
+        },
+        {
+          "value": 6.7907,
+          "unit": "m/s",
+          "ts": 1700003645,
+          "frame_id": "g1-ms"
+        },
+        {
+          "value": 16.5,
+          "unit": "kt",
+          "ts": 1700003690,
+          "frame_id": "g2-k"
+        },
+        {
+          "value": 9.4143,
+          "unit": "m/s",
+          "ts": 1700003735,
+          "frame_id": "g3-ms"
+        },
+        {
+          "value": 18.9,
+          "unit": "kt",
+          "ts": 1700003780,
+          "frame_id": "g4-k"
+        },
+        {
+          "value": 9.1571,
+          "unit": "m/s",
+          "ts": 1700003825,
+          "frame_id": "g5-ms"
+        },
+        {
+          "value": 16.1,
+          "unit": "kt",
+          "ts": 1700003870,
+          "frame_id": "g6-k"
+        }
+      ],
+      "chunks": [
+        [
+          {
+            "value": 11.7,
+            "unit": "kt",
+            "ts": 1700003600,
+            "frame_id": "g0-k"
+          },
+          {
+            "value": 6.7907,
+            "unit": "m/s",
+            "ts": 1700003645,
+            "frame_id": "g1-ms"
+          },
+          {
+            "value": 16.5,
+            "unit": "kt",
+            "ts": 1700003690,
+            "frame_id": "g2-k"
+          }
+        ],
+        [
+          {
+            "value": 9.4143,
+            "unit": "m/s",
+            "ts": 1700003735,
+            "frame_id": "g3-ms"
+          },
+          {
+            "value": 18.9,
+            "unit": "kt",
+            "ts": 1700003780,
+            "frame_id": "g4-k"
+          }
+        ],
+        [
+          {
+            "value": 9.1571,
+            "unit": "m/s",
+            "ts": 1700003825,
+            "frame_id": "g5-ms"
+          },
+          {
+            "value": 16.1,
+            "unit": "kt",
+            "ts": 1700003870,
+            "frame_id": "g6-k"
+          }
+        ]
+      ],
+      "expected": {
+        "action": "GUST_WARN",
+        "decision_code": "GUST_WARN_MULTI_FRAME_CONFIRMED"
+      }
+    },
+    {
+      "case_id": "CASE-470-EXTREME-SQUALL-WARN",
+      "description": "470艇队遭遇平滑增强的极端飑风，有效阵风越过硬极端包络，保预警",
+      "sensor_id": "BAY-MOUTH-02",
+      "sailor_id": "FLEET-470-07",
+      "hull_class": "470",
+      "max_wind_kt": 27.0,
+      "request_ts": 1700004800,
+      "seed": 7713,
+      "installation_bias_kt": -0.4,
+      "check_invariance": true,
+      "readings": [
+        {
+          "value": 13.6,
+          "unit": "kt",
+          "ts": 1700003600,
+          "frame_id": "s0"
+        },
+        {
+          "value": 17.6,
+          "unit": "kt",
+          "ts": 1700003660,
+          "frame_id": "s1"
+        },
+        {
+          "value": 23.6,
+          "unit": "kt",
+          "ts": 1700003720,
+          "frame_id": "s2"
+        },
+        {
+          "value": 32.6,
+          "unit": "kt",
+          "ts": 1700003780,
+          "frame_id": "s3"
+        },
+        {
+          "value": 39.1,
+          "unit": "kt",
+          "ts": 1700003840,
+          "frame_id": "s4"
+        },
+        {
+          "value": 36.6,
+          "unit": "kt",
+          "ts": 1700003900,
+          "frame_id": "s5"
+        },
+        {
+          "value": 29.6,
+          "unit": "kt",
+          "ts": 1700003960,
+          "frame_id": "s6"
+        },
+        {
+          "value": 21.6,
+          "unit": "kt",
+          "ts": 1700004020,
+          "frame_id": "s7"
+        }
+      ],
+      "expected": {
+        "action": "GUST_WARN",
+        "decision_code": "GUST_WARN_EXTREME_ENVELOPE"
+      }
+    },
+    {
+      "case_id": "CASE-INVARIANCE-KT-BIAS06",
+      "description": "同一股风：节编码+安装偏置0.6kt",
+      "sensor_id": "BAY-MOUTH-03",
+      "sailor_id": "SLR-420-08",
+      "hull_class": "420",
+      "max_wind_kt": 22.0,
+      "request_ts": 1700005400,
+      "seed": 7713,
+      "check_invariance": true,
+      "readings": [
+        {
+          "value": 10.6,
+          "unit": "kt",
+          "ts": 1700005400,
+          "frame_id": "CASE-INVARIANCE-KT-BIAS06-0"
+        },
+        {
+          "value": 12.1,
+          "unit": "kt",
+          "ts": 1700005430,
+          "frame_id": "CASE-INVARIANCE-KT-BIAS06-1"
+        },
+        {
+          "value": 12.8,
+          "unit": "kt",
+          "ts": 1700005460,
+          "frame_id": "CASE-INVARIANCE-KT-BIAS06-2"
+        },
+        {
+          "value": 12.4,
+          "unit": "kt",
+          "ts": 1700005490,
+          "frame_id": "CASE-INVARIANCE-KT-BIAS06-3"
+        },
+        {
+          "value": 13.6,
+          "unit": "kt",
+          "ts": 1700005520,
+          "frame_id": "CASE-INVARIANCE-KT-BIAS06-4"
+        }
+      ],
+      "chunks": [
+        [
+          {
+            "value": 10.6,
+            "unit": "kt",
+            "ts": 1700005400,
+            "frame_id": "CASE-INVARIANCE-KT-BIAS06-0"
+          },
+          {
+            "value": 12.1,
+            "unit": "kt",
+            "ts": 1700005430,
+            "frame_id": "CASE-INVARIANCE-KT-BIAS06-1"
+          }
+        ],
+        [
+          {
+            "value": 12.8,
+            "unit": "kt",
+            "ts": 1700005460,
+            "frame_id": "CASE-INVARIANCE-KT-BIAS06-2"
+          },
+          {
+            "value": 12.4,
+            "unit": "kt",
+            "ts": 1700005490,
+            "frame_id": "CASE-INVARIANCE-KT-BIAS06-3"
+          },
+          {
+            "value": 13.6,
+            "unit": "kt",
+            "ts": 1700005520,
+            "frame_id": "CASE-INVARIANCE-KT-BIAS06-4"
+          }
+        ]
+      ],
+      "installation_bias_kt": 0.6,
+      "invariance_group": "SAME_WIND_UNIT_TRANSLATION"
+    },
+    {
+      "case_id": "CASE-INVARIANCE-MS-BIAS06",
+      "description": "同一股风：米每秒编码+同一物理偏置0.6kt",
+      "sensor_id": "BAY-MOUTH-03",
+      "sailor_id": "SLR-420-08",
+      "hull_class": "420",
+      "max_wind_kt": 22.0,
+      "request_ts": 1700005400,
+      "seed": 7713,
+      "check_invariance": true,
+      "readings": [
+        {
+          "value": 5.4531,
+          "unit": "m/s",
+          "ts": 1700005400,
+          "frame_id": "CASE-INVARIANCE-MS-BIAS06-0"
+        },
+        {
+          "value": 6.2248,
+          "unit": "m/s",
+          "ts": 1700005430,
+          "frame_id": "CASE-INVARIANCE-MS-BIAS06-1"
+        },
+        {
+          "value": 6.5849,
+          "unit": "m/s",
+          "ts": 1700005460,
+          "frame_id": "CASE-INVARIANCE-MS-BIAS06-2"
+        },
+        {
+          "value": 6.3791,
+          "unit": "m/s",
+          "ts": 1700005490,
+          "frame_id": "CASE-INVARIANCE-MS-BIAS06-3"
+        },
+        {
+          "value": 6.9964,
+          "unit": "m/s",
+          "ts": 1700005520,
+          "frame_id": "CASE-INVARIANCE-MS-BIAS06-4"
+        }
+      ],
+      "chunks": [
+        [
+          {
+            "value": 5.4531,
+            "unit": "m/s",
+            "ts": 1700005400,
+            "frame_id": "CASE-INVARIANCE-MS-BIAS06-0"
+          },
+          {
+            "value": 6.2248,
+            "unit": "m/s",
+            "ts": 1700005430,
+            "frame_id": "CASE-INVARIANCE-MS-BIAS06-1"
+          }
+        ],
+        [
+          {
+            "value": 6.5849,
+            "unit": "m/s",
+            "ts": 1700005460,
+            "frame_id": "CASE-INVARIANCE-MS-BIAS06-2"
+          },
+          {
+            "value": 6.3791,
+            "unit": "m/s",
+            "ts": 1700005490,
+            "frame_id": "CASE-INVARIANCE-MS-BIAS06-3"
+          },
+          {
+            "value": 6.9964,
+            "unit": "m/s",
+            "ts": 1700005520,
+            "frame_id": "CASE-INVARIANCE-MS-BIAS06-4"
+          }
+        ]
+      ],
+      "installation_bias_kt": 0.6,
+      "invariance_group": "SAME_WIND_UNIT_TRANSLATION"
+    },
+    {
+      "case_id": "CASE-INVARIANCE-SHIFT-BIAS23",
+      "description": "同一股风：平移到另一安装偏置2.3kt的风标",
+      "sensor_id": "BAY-MOUTH-03",
+      "sailor_id": "SLR-420-08",
+      "hull_class": "420",
+      "max_wind_kt": 22.0,
+      "request_ts": 1700005400,
+      "seed": 7713,
+      "check_invariance": true,
+      "readings": [
+        {
+          "value": 12.3,
+          "unit": "kt",
+          "ts": 1700005400,
+          "frame_id": "CASE-INVARIANCE-SHIFT-BIAS23-0"
+        },
+        {
+          "value": 13.8,
+          "unit": "kt",
+          "ts": 1700005430,
+          "frame_id": "CASE-INVARIANCE-SHIFT-BIAS23-1"
+        },
+        {
+          "value": 14.5,
+          "unit": "kt",
+          "ts": 1700005460,
+          "frame_id": "CASE-INVARIANCE-SHIFT-BIAS23-2"
+        },
+        {
+          "value": 14.1,
+          "unit": "kt",
+          "ts": 1700005490,
+          "frame_id": "CASE-INVARIANCE-SHIFT-BIAS23-3"
+        },
+        {
+          "value": 15.3,
+          "unit": "kt",
+          "ts": 1700005520,
+          "frame_id": "CASE-INVARIANCE-SHIFT-BIAS23-4"
+        }
+      ],
+      "chunks": [
+        [
+          {
+            "value": 12.3,
+            "unit": "kt",
+            "ts": 1700005400,
+            "frame_id": "CASE-INVARIANCE-SHIFT-BIAS23-0"
+          },
+          {
+            "value": 13.8,
+            "unit": "kt",
+            "ts": 1700005430,
+            "frame_id": "CASE-INVARIANCE-SHIFT-BIAS23-1"
+          }
+        ],
+        [
+          {
+            "value": 14.5,
+            "unit": "kt",
+            "ts": 1700005460,
+            "frame_id": "CASE-INVARIANCE-SHIFT-BIAS23-2"
+          },
+          {
+            "value": 14.1,
+            "unit": "kt",
+            "ts": 1700005490,
+            "frame_id": "CASE-INVARIANCE-SHIFT-BIAS23-3"
+          },
+          {
+            "value": 15.3,
+            "unit": "kt",
+            "ts": 1700005520,
+            "frame_id": "CASE-INVARIANCE-SHIFT-BIAS23-4"
+          }
+        ]
+      ],
+      "installation_bias_kt": 2.3,
+      "invariance_group": "SAME_WIND_UNIT_TRANSLATION"
+    }
+  ]
+}

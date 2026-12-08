@@ -10,7 +10,7 @@ from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
 from .beaufort_div_mixer import BeaufortDiversityMixer
 from .course_safety_ranker import CourseSafetyRanker, StalePolicyCacheError
@@ -22,12 +22,18 @@ from .regatta_store import RegattaStore, RegattaVersionConflictError
 from .sail_rank_eval import SailRankEvaluator
 from .sailor_ctx_prep import SailorContextPreparer
 from .swell_win_rerank import StaleRerankPolicyError, SwellWindowReranker
+from .wind_calibration import WindCalibrationService, persist_wind_decision
+from .wind_calibration.contracts import WindCalibrationError
 
 ROUTE_CATALOG: tuple[dict[str, str], ...] = (
     {"method": "GET", "path": "/healthz", "summary": "Service liveness and policy hash"},
     {"method": "GET", "path": "/routes", "summary": "Registered HTTP API routes"},
     {"method": "POST", "path": "/api/sailor/prep", "summary": "Prepare sailor batch and padded masks"},
     {"method": "POST", "path": "/api/gust/norm", "summary": "Welford single-pass telemetry normalization"},
+    {"method": "POST", "path": "/api/wind/calibrate", "summary": "Bay-mouth wind unit/bias online calibration and gust adjudication"},
+    {"method": "POST", "path": "/api/wind/calibrate/finalize", "summary": "Finalize a chunked/out-of-order wind calibration session"},
+    {"method": "POST", "path": "/api/wind/rank", "summary": "Calibration-invariant course ranking bridge"},
+    {"method": "GET", "path": "/api/wind/decisions", "summary": "Inspect persisted wind warn/release adjudication basis"},
     {"method": "POST", "path": "/api/course/rank", "summary": "Shifted softmax course scoring & OOD check"},
     {"method": "POST", "path": "/api/beaufort/mix", "summary": "Beaufort dispersal and Hamilton quota mix"},
     {"method": "POST", "path": "/api/swell/rerank", "summary": "Half-open swell window reranking"},
@@ -36,6 +42,37 @@ ROUTE_CATALOG: tuple[dict[str, str], ...] = (
     {"method": "POST", "path": "/api/eval/run", "summary": "Run offline ranking and ECE evaluation"},
     {"method": "POST", "path": "/api/pipeline/rank", "summary": "Execute full multi-stage course ranking"},
 )
+
+#: Additional path aliases accepted by the wind calibration entry so probes
+#: written against either the domain name or the resource style all land here.
+WIND_CALIBRATE_PATHS: frozenset[str] = frozenset(
+    {
+        "/api/wind/calibrate",
+        "/api/wind/calibration",
+        "/api/wind-calibration",
+        "/api/wind-unit/calibrate",
+        "/api/bay-wind/calibrate",
+        "/api/calibration/wind",
+        "/api/wind/adjudicate",
+    }
+)
+WIND_SESSION_FINALIZE_PATHS: frozenset[str] = frozenset(
+    {"/api/wind/calibrate/finalize", "/api/wind/calibration/finalize"}
+)
+WIND_RANK_PATHS: frozenset[str] = frozenset({"/api/wind/rank", "/api/wind/calibrate/rank"})
+WIND_DECISIONS_PATHS: frozenset[str] = frozenset({"/api/wind/decisions", "/api/wind/decision"})
+
+
+def _wind_unit_for_frame(body: dict[str, Any], idx: int) -> str:
+    """Resolve the gust-channel unit for telemetry frame ``idx``.
+
+    Per-frame ``wind_units`` wins; otherwise the scalar ``gust_unit`` /
+    ``wind_unit`` applies; default canonical knots.
+    """
+    per_frame = body.get("wind_units")
+    if isinstance(per_frame, (list, tuple)) and idx < len(per_frame) and per_frame[idx]:
+        return str(per_frame[idx])
+    return str(body.get("gust_unit") or body.get("wind_unit") or "kt")
 
 
 def dispatch(
@@ -79,19 +116,107 @@ def dispatch(
 
         if verb == "POST" and clean_path == "/api/gust/norm":
             norm = GustWelfordNormalizer(eps=active.welford_eps)
+            telemetry_seq = body.get("telemetry_seq", [])
+            wind_calibration_block: dict[str, Any] | None = None
+            # Optional bay-mouth unit/installation-bias calibration applied to
+            # the gust channel (channel 0) before Welford normalization.
+            if body.get("wind_units") is not None or body.get("gust_unit") or body.get("installation_bias_kt") is not None:
+                svc = WindCalibrationService()
+                cal_payload: dict[str, Any] = {
+                    "sensor_id": str(body.get("sensor_id", "BAY-MOUTH-01")),
+                    "sailor_id": str(body.get("sailor_id", "ANON")),
+                    "hull_class": body.get("hull_class", ""),
+                    "max_wind_kt": body.get("max_wind_kt"),
+                    "request_ts": body.get("request_ts", 0),
+                    "readings": [
+                        {"value": float(frame[0]), "unit": _wind_unit_for_frame(body, idx)}
+                        for idx, frame in enumerate(telemetry_seq)
+                    ],
+                    "installation_bias_kt": body.get("installation_bias_kt", 0.0),
+                    "bias_unit": body.get("bias_unit", "kt"),
+                    "config": body.get("wind_calibration_config"),
+                }
+                cal_result = svc.calibrate(cal_payload)
+                calibrated_gust = [f.calibrated_kt for f in cal_result.frames]
+                telemetry_seq = [
+                    tuple([calibrated_gust[idx]] + list(frame[1:]))
+                    for idx, frame in enumerate(telemetry_seq)
+                ]
+                wind_calibration_block = {
+                    "calibration_model": cal_result.model.to_dict(),
+                    "calibrated_gust_kt": calibrated_gust,
+                    "unit_mix": cal_result.unit_mix,
+                    "diagnostic_flags": list(cal_result.diagnostic_flags),
+                }
             frame = norm.normalize_one(
                 sailor_id=str(body.get("sailor_id", "ANON")),
-                telemetry_seq=body.get("telemetry_seq", []),
+                telemetry_seq=telemetry_seq,
                 valid_mask=body.get("valid_mask", []),
                 use_reference_scale=bool(body.get("use_reference_scale", False)),
             )
-            return HTTPStatus.OK, {
+            response = {
                 "sailor_id": frame.sailor_id,
                 "valid_count": frame.valid_count,
                 "pooled_z_vector": list(frame.pooled_z_vector),
                 "channel_stats": [asdict(s) for s in frame.channel_stats],
                 "diagnostic_flags": list(frame.diagnostic_flags),
             }
+            if wind_calibration_block is not None:
+                response["wind_calibration"] = wind_calibration_block
+            return HTTPStatus.OK, response
+
+        if verb == "POST" and clean_path in WIND_CALIBRATE_PATHS:
+            svc = WindCalibrationService()
+            session_id = body.get("session_id")
+            if session_id and (body.get("chunk") is not None or body.get("append_readings") is not None):
+                ingest_payload = dict(body)
+                if body.get("append_readings") is not None:
+                    ingest_payload["readings"] = body.get("append_readings")
+                return HTTPStatus.OK, svc.ingest_session(str(session_id), ingest_payload)
+            if session_id and body.get("open_session"):
+                return HTTPStatus.OK, svc.open_session(body)
+            result = svc.calibrate(body)
+            response = result.to_dict()
+            if bool(body.get("check_invariance", False)) or body.get("chunks"):
+                response["invariance_report"] = svc.invariance_report(body)
+            if body.get("persist_decision", True):
+                decision_id = persist_wind_decision(store, result)
+                response["persisted_decision_id"] = decision_id
+            if body.get("sailor") and body.get("candidates"):
+                response["ranking"] = svc.rank_with_calibration(
+                    {"sailor": body["sailor"], "candidates": body["candidates"], "wind": body},
+                    policy=active,
+                    policy_path=policy_path,
+                )
+            return HTTPStatus.OK, response
+
+        if verb == "POST" and clean_path in WIND_SESSION_FINALIZE_PATHS:
+            svc = WindCalibrationService()
+            session_id = str(body.get("session_id", ""))
+            finalized = svc.finalize_session(session_id)
+            result_dict = finalized["result"]
+            if body.get("persist_decision", True):
+                decision_id = persist_wind_decision(store, result_dict)
+                result_dict["persisted_decision_id"] = decision_id
+            return HTTPStatus.OK, finalized
+
+        if verb == "POST" and clean_path in WIND_RANK_PATHS:
+            svc = WindCalibrationService()
+            ranking = svc.rank_with_calibration(body, policy=active, policy_path=policy_path)
+            cal_dict = ranking["wind_calibration"]
+            if body.get("persist_decision", True):
+                decision_id = persist_wind_decision(store, cal_dict)
+                ranking["decision_persisted_id"] = decision_id
+            return HTTPStatus.OK, ranking
+
+        if verb == "GET" and clean_path in WIND_DECISIONS_PATHS:
+            query = parse_qs(parsed.query)
+            try:
+                limit = int(query.get("limit", [body.get("limit", 50) if isinstance(body, dict) else 50])[0])
+            except (TypeError, ValueError):
+                limit = 50
+            decisions = store.list_wind_calibration_decisions(limit=max(1, min(limit, 500)))
+            return HTTPStatus.OK, {"total": len(decisions), "decisions": decisions}
 
         if verb == "POST" and clean_path == "/api/course/rank":
             preparer = SailorContextPreparer()
@@ -188,7 +313,11 @@ def dispatch(
 
         if verb == "POST" and clean_path == "/api/pipeline/rank":
             pipe = DinghyRankingPipeline(db_path=db_path, policy_path=policy_path)
-            result = pipe.run_course_ranking(body["sailor"], body.get("candidates", []))
+            result = pipe.run_course_ranking(
+                body["sailor"],
+                body.get("candidates", []),
+                wind_calibration_payload=body.get("wind_calibration"),
+            )
             return HTTPStatus.OK, result
 
         return HTTPStatus.NOT_FOUND, {"error": "ROUTE_NOT_FOUND", "path": clean_path}
@@ -197,6 +326,8 @@ def dispatch(
         return HTTPStatus.CONFLICT, {"error": exc.code, "detail": str(exc)}
     except (StalePolicyCacheError, StaleRerankPolicyError) as exc:
         return HTTPStatus.PRECONDITION_FAILED, {"error": exc.code, "detail": str(exc)}
+    except WindCalibrationError as exc:
+        return HTTPStatus.BAD_REQUEST, {"error": exc.code, "detail": exc.detail}
     except (KeyError, ValueError) as exc:
         return HTTPStatus.BAD_REQUEST, {"error": "INVALID_REQUEST", "detail": str(exc)}
 
