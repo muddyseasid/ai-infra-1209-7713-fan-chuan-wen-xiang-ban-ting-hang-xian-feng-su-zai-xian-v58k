@@ -1,0 +1,28 @@
+{
+  "policy_version": 1,
+  "calibration_temperature": 1.45,
+  "ood_energy_threshold": -1.25,
+  "welford_eps": 1e-8,
+  "sliding_window_size": 3,
+  "max_consecutive_same_beaufort": 1,
+  "beaufort_quotas": {
+    "light_b1_b2": 0.25,
+    "moderate_b3_b4": 0.45,
+    "fresh_b5_b6": 0.30
+  },
+  "restricted_swell_windows": [
+    {
+      "zone_id": "outer_reef",
+      "start_ts": 1700003600,
+      "end_ts": 1700007200,
+      "reason": "EBB_TIDE_SHOAL"
+    },
+    {
+      "zone_id": "north_channel",
+      "start_ts": 1700010800,
+      "end_ts": 1700014400,
+      "reason": "CROSS_SWELL_SURGE"
+    }
+  ],
+  "slot_budget": 10
+}

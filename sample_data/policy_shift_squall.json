@@ -1,0 +1,28 @@
+{
+  "scenario": "policy_shift_squall",
+  "new_policy": {
+    "expected_version": 1,
+    "calibration_temperature": 1.15,
+    "ood_energy_threshold": -0.95,
+    "slot_budget": 7,
+    "beaufort_quotas": {
+      "light_b1_b2": 0.34,
+      "moderate_b3_b4": 0.33,
+      "fresh_b5_b6": 0.33
+    },
+    "restricted_swell_windows": [
+      {
+        "zone_id": "outer_reef",
+        "start_ts": 1700003600,
+        "end_ts": 1700007200,
+        "reason": "SQUALL_FRONT_WARNING"
+      },
+      {
+        "zone_id": "south_point",
+        "start_ts": 1700001800,
+        "end_ts": 1700005400,
+        "reason": "BREAKING_CHOP_HAZARD"
+      }
+    ]
+  }
+}

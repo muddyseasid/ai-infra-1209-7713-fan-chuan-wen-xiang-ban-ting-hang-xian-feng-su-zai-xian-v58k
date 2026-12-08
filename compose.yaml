@@ -1,0 +1,16 @@
+services:
+  dinghy-rank-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "20213:8000"
+    environment:
+      DINGHY_DB_PATH: /tmp/sailing_dinghy_rank.sqlite
+      DINGHY_POLICY_PATH: /app/configs/regatta_policy.json
+      DINGHY_SEED: "7713"
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz')"]
+      interval: 15s
+      timeout: 5s
+      retries: 3

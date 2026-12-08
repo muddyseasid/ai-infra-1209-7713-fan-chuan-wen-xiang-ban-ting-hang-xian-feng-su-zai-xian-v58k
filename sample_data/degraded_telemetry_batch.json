@@ -1,0 +1,38 @@
+{
+  "scenario": "degraded_telemetry_batch",
+  "seed": 7713,
+  "sailors": [
+    {
+      "sailor_id": "SLR-OPT-01",
+      "hull_class": "Optimist",
+      "skill_tier": 1,
+      "max_wind_kt": 15.0,
+      "request_ts": 1700003600,
+      "telemetry_seq": [
+        [100000.001, 0.5, 0.2],
+        [100000.002, 0.5, 0.2],
+        [100000.003, 0.5, 0.2],
+        [0.0, 0.0, 0.0],
+        [0.0, 0.0, 0.0]
+      ],
+      "valid_mask": [1, 1, 1, 0, 0]
+    },
+    {
+      "sailor_id": "SLR-FINN-02",
+      "hull_class": "Finn",
+      "skill_tier": 5,
+      "max_wind_kt": 28.0,
+      "request_ts": 1700007200,
+      "telemetry_seq": [
+        [18.0, 1.2, 1.0]
+      ],
+      "valid_mask": [1]
+    }
+  ],
+  "candidates": [
+    {"course_id": "CRS-EXTREME-HIGH", "zone_id": "inner_bay", "beaufort_band": "moderate_b3_b4", "raw_logit": 480.0, "gust_kt": 14.0, "swell_m": 0.7, "cross_current_kt": 0.8, "window_start_ts": 1700003600, "window_end_ts": 1700007200, "relevance": 0},
+    {"course_id": "CRS-EXTREME-LOW", "zone_id": "east_cove", "beaufort_band": "light_b1_b2", "raw_logit": -480.0, "gust_kt": 7.0, "swell_m": 0.3, "cross_current_kt": 0.4, "window_start_ts": 1700003600, "window_end_ts": 1700007200, "relevance": 0},
+    {"course_id": "CRS-OOD-SQUALL", "zone_id": "deep_offshore", "beaufort_band": "fresh_b5_b6", "raw_logit": 3.5, "gust_kt": 68.0, "swell_m": 6.2, "cross_current_kt": 4.9, "window_start_ts": 1700003600, "window_end_ts": 1700007200, "relevance": 0},
+    {"course_id": "CRS-EDGE-END", "zone_id": "north_channel", "beaufort_band": "moderate_b3_b4", "raw_logit": 1.8, "gust_kt": 13.0, "swell_m": 0.65, "cross_current_kt": 0.75, "window_start_ts": 1700007200, "window_end_ts": 1700010800, "relevance": 0}
+  ]
+}

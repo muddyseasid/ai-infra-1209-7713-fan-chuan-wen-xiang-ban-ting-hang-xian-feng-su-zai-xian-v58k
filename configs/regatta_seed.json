@@ -1,0 +1,13 @@
+{
+  "seed": 7713,
+  "reference_baseline": {
+    "gust_knots_mean": 14.5,
+    "gust_knots_std": 4.2,
+    "swell_height_m_mean": 0.85,
+    "swell_height_m_std": 0.32,
+    "cross_current_kt_mean": 1.1,
+    "cross_current_kt_std": 0.45
+  },
+  "hull_classes": ["Laser", "420", "470", "Optimist", "Finn"],
+  "ece_bins": 10
+}
